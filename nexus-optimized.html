@@ -1,0 +1,1079 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NEXUS — Future of Business</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --gold:#C9A84C; --gold-l:#F0D080; --gold-d:#8A6A1F;
+  --obs:#050507; --deep:#0A0A0F; --surf:#0F0F18; --surf2:#141420;
+  --border:rgba(201,168,76,0.18); --text:#E8E4D9; --muted:rgba(232,228,217,0.42);
+}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--obs);color:var(--text);font-family:'DM Sans',sans-serif;overflow-x:hidden;cursor:none}
+
+/* ── MODAL CURSOR OVERRIDE ── */
+body.modal-open { cursor: auto; }
+body.modal-open #cur, 
+body.modal-open #ring { opacity: 0; visibility: hidden; }
+.nmodal, .nmodal * { cursor: auto; }
+.nmodal button, .nmodal a, .nmodal .prow, .nmodal-close { cursor: pointer; }
+
+/* ── CURSOR ── */
+#cur{position:fixed;top:0;left:0;z-index:9999;width:10px;height:10px;background:var(--gold);border-radius:50%;pointer-events:none;transition:width .25s,height .25s, opacity .2s;will-change:transform}
+#ring{position:fixed;top:0;left:0;z-index:9998;width:42px;height:42px;border:1px solid rgba(201,168,76,.55);border-radius:50%;pointer-events:none;transition:width .4s,height .4s,border-color .3s, opacity .2s;will-change:transform}
+body.hov #cur{width:18px;height:18px}
+body.hov #ring{width:58px;height:58px;border-color:var(--gold)}
+
+/* ── CANVAS ── */
+#bgc{position:fixed;inset:0;z-index:0;pointer-events:none;will-change:transform}
+
+/* ── NAV ── */
+nav{position:fixed;top:0;left:0;right:0;z-index:200;display:flex;align-items:center;justify-content:space-between;padding:1.4rem 4rem;background:linear-gradient(to bottom,rgba(5,5,7,.96),transparent);backdrop-filter:blur(4px)}
+.logo{font-family:'Bebas Neue',sans-serif;font-size:2rem;letter-spacing:.15em;color:var(--gold);text-decoration:none;position:relative}
+.logo::after{content:'';position:absolute;bottom:-2px;left:0;right:0;height:1px;background:linear-gradient(90deg,var(--gold),transparent)}
+.nav-links{display:flex;gap:2.8rem;list-style:none}
+.nav-links a{color:var(--muted);text-decoration:none;font-size:.75rem;letter-spacing:.12em;text-transform:uppercase;font-family:'Space Mono',monospace;transition:color .3s;position:relative}
+.nav-links a::after{content:'';position:absolute;bottom:-4px;left:0;width:0;height:1px;background:var(--gold);transition:width .4s cubic-bezier(.4,0,.2,1)}
+.nav-links a:hover{color:var(--gold)}
+.nav-links a:hover::after{width:100%}
+.nav-cta{background:transparent;border:1px solid var(--gold);color:var(--gold);padding:.55rem 1.7rem;font-family:'Space Mono',monospace;font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;transition:all .4s;position:relative;overflow:hidden}
+.nav-cta::before{content:'';position:absolute;inset:0;background:var(--gold);transform:translateX(-101%);transition:transform .4s cubic-bezier(.4,0,.2,1);z-index:0}
+.nav-cta span{position:relative;z-index:1}
+.nav-cta:hover::before{transform:translateX(0)}
+.nav-cta:hover{color:var(--obs)}
+
+/* ── HERO ── */
+.hero{position:relative;z-index:1;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:8rem 2rem 4rem;will-change:transform}
+.hero-eyebrow{font-family:'Space Mono',monospace;font-size:.68rem;letter-spacing:.3em;text-transform:uppercase;color:var(--gold);margin-bottom:2rem;opacity:0;animation:fadeUp 1s .3s forwards;display:flex;align-items:center;gap:1rem}
+.hero-eyebrow::before,.hero-eyebrow::after{content:'';width:36px;height:1px;background:var(--gold)}
+
+/* 3D TEXT – hero */
+.hero-title{will-change:transform;font-family:'Bebas Neue',sans-serif;font-size:clamp(4rem,13vw,13rem);line-height:.9;letter-spacing:.01em;opacity:0;animation:fadeUp 1s .5s forwards;position:relative;display:block;color:var(--gold-l);text-shadow:
+  1px 1px 0 #a07020, 2px 2px 0 #996a18, 3px 3px 0 #8a5f12,
+  4px 4px 0 #7a530c, 5px 5px 0 #6b4808, 6px 6px 0 #5c3d04,
+  7px 7px 0 #4d3200, 8px 8px 12px rgba(0,0,0,.7), 0 0 80px rgba(201,168,76,.12)}
+.hero-title .line2{display:block;color:#ffffff;text-shadow:
+  1px 1px 0 #aaaaaa, 2px 2px 0 #909090, 3px 3px 0 #777,
+  4px 4px 0 #606060, 5px 5px 0 #4a4a4a, 6px 6px 0 #333,
+  7px 7px 0 #1a1a1a, 8px 8px 12px rgba(0,0,0,.8); margin-left:2.5rem}
+
+.hero-subtitle{font-size:1.1rem;font-weight:300;color:var(--muted);max-width:520px;line-height:1.75;margin-top:2.5rem;opacity:0;animation:fadeUp 1s .7s forwards}
+.hero-actions{display:flex;gap:1.5rem;margin-top:3.5rem;opacity:0;animation:fadeUp 1s .9s forwards}
+.hero-scroll{position:absolute;bottom:2.5rem;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:.5rem;opacity:0;animation:fadeUp 1s 1.2s forwards}
+.hero-scroll span{font-family:'Space Mono',monospace;font-size:.6rem;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
+.scroll-line{width:1px;height:50px;background:linear-gradient(to bottom,var(--gold),transparent);animation:scrollPulse 1.6s ease-in-out infinite}
+
+/* ── BUTTONS ── */
+.btn-p{background:var(--gold);color:var(--obs);padding:.95rem 2.8rem;font-family:'Space Mono',monospace;font-size:.78rem;letter-spacing:.1em;text-transform:uppercase;border:none;position:relative;overflow:hidden;transition:transform .3s,box-shadow .3s;clip-path:polygon(8px 0%,100% 0%,calc(100% - 8px) 100%,0% 100%)}
+.btn-p:hover{transform:translateY(-3px);box-shadow:0 24px 60px rgba(201,168,76,.45)}
+.btn-s{background:transparent;color:var(--text);padding:.95rem 2.8rem;font-family:'Space Mono',monospace;font-size:.78rem;letter-spacing:.1em;text-transform:uppercase;border:1px solid var(--border);transition:border-color .3s,color .3s,box-shadow .3s;clip-path:polygon(8px 0%,100% 0%,calc(100% - 8px) 100%,0% 100%)}
+.btn-s:hover{border-color:var(--gold);color:var(--gold);box-shadow:inset 0 0 30px rgba(201,168,76,.06)}
+
+/* ── TICKER ── */
+.ticker{position:relative;z-index:1;border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:.9rem 0;overflow:hidden;background:var(--surf);contain:strict}
+.ticker-track{display:flex;gap:0;animation:tick 28s linear infinite;white-space:nowrap;width:max-content;will-change:transform}
+.ticker-track:hover{animation-play-state:paused}
+.ticker-item{display:inline-flex;align-items:center;gap:.9rem;font-family:'Space Mono',monospace;font-size:.68rem;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);padding:0 2.5rem}
+.tdot{width:4px;height:4px;background:var(--gold);border-radius:50%;flex-shrink:0}
+
+/* ── STATS ── */
+.stats{position:relative;z-index:1;display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid var(--border)}
+.stat{padding:4.5rem 3rem;border-right:1px solid var(--border);position:relative;overflow:hidden;transition:background .5s}
+.stat:last-child{border-right:none}
+.stat::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(201,168,76,.05),transparent);opacity:0;transition:opacity .5s}
+.stat:hover::before{opacity:1}
+
+/* 3D stat numbers */
+.stat-num{font-family:'Bebas Neue',sans-serif;font-size:4.5rem;line-height:1;color:var(--gold-l);text-shadow:1px 1px 0 #a07020,2px 2px 0 #8a5f12,3px 3px 0 #6b4808,4px 4px 6px rgba(0,0,0,.6);transition:text-shadow .3s,transform .3s;display:inline-block}
+.stat:hover .stat-num{transform:scale(1.04) translateY(-2px);text-shadow:2px 2px 0 #a07020,4px 4px 0 #8a5f12,6px 6px 0 #5c3d04,8px 8px 14px rgba(0,0,0,.7),0 0 40px rgba(201,168,76,.2)}
+.stat-label{font-size:.75rem;color:var(--muted);letter-spacing:.08em;margin-top:.65rem;text-transform:uppercase}
+.stat-bar{position:absolute;bottom:0;left:0;height:2px;background:linear-gradient(90deg,var(--gold),transparent);width:0;transition:width 1.8s cubic-bezier(.4,0,.2,1)}
+.stat.on .stat-bar{width:100%}
+
+/* ── SECTION HEADER ── */
+.section-tag{font-family:'Space Mono',monospace;font-size:.62rem;letter-spacing:.25em;text-transform:uppercase;color:var(--gold);display:flex;align-items:center;gap:.65rem;margin-bottom:1.1rem}
+.section-tag::before{content:'//';color:var(--gold-d)}
+
+/* 3D section titles */
+.s-title{font-family:'Bebas Neue',sans-serif;font-size:clamp(2.8rem,5.5vw,5.5rem);line-height:.95;letter-spacing:.02em;color:#e8e4d9;text-shadow:1px 1px 0 #888,2px 2px 0 #666,3px 3px 0 #444,4px 4px 0 #222,5px 5px 10px rgba(0,0,0,.8)}
+.s-title.gold{color:var(--gold-l);text-shadow:1px 1px 0 #a07020,2px 2px 0 #8a5f12,3px 3px 0 #6b4808,4px 4px 0 #4d3200,5px 5px 10px rgba(0,0,0,.8)}
+
+/* ── SERVICES ── */
+.services{position:relative;z-index:1;padding:7rem 4rem}
+.section-header{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:4.5rem}
+.section-link{font-family:'Space Mono',monospace;font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:var(--gold);text-decoration:none;display:flex;align-items:center;gap:.5rem;transition:gap .3s;padding-bottom:.2rem}
+.section-link:hover{gap:1rem}
+.services-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--border)}
+.scard{will-change:transform;background:var(--deep);padding:3.2rem 2.4rem;position:relative;overflow:hidden;transition:background .45s,transform .15s;transform-style:preserve-3d;contain:layout style}
+.scard::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent);transform:scaleX(0);transition:transform .55s cubic-bezier(.4,0,.2,1)}
+.scard:hover::before{transform:scaleX(1)}
+.scard:hover{background:var(--surf2)}
+.scard-num{font-family:'Space Mono',monospace;font-size:.6rem;color:var(--gold-d);letter-spacing:.1em;margin-bottom:1.8rem}
+.scard-icon{font-size:2.2rem;margin-bottom:1.6rem;display:block;transition:transform .4s cubic-bezier(.34,1.56,.64,1)}
+.scard:hover .scard-icon{transform:scale(1.2) rotate(-8deg)}
+
+/* 3D card titles */
+.scard-name{font-family:'Bebas Neue',sans-serif;font-size:1.85rem;letter-spacing:.04em;color:#e8e4d9;margin-bottom:.85rem;text-shadow:1px 1px 0 #555,2px 2px 0 #333,3px 3px 5px rgba(0,0,0,.6);transition:text-shadow .3s,color .3s}
+.scard:hover .scard-name{color:var(--gold-l);text-shadow:1px 1px 0 #a07020,2px 2px 0 #8a5f12,3px 3px 6px rgba(0,0,0,.7)}
+
+.scard-desc{font-size:.88rem;color:var(--muted);line-height:1.72}
+.scard-arrow{display:inline-flex;align-items:center;gap:.5rem;margin-top:1.8rem;font-family:'Space Mono',monospace;font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:var(--gold);opacity:0;transform:translateX(-10px);transition:opacity .4s,transform .4s}
+.scard:hover .scard-arrow{opacity:1;transform:translateX(0)}
+
+/* ── FEATURE / 3D BLOCK ── */
+.fblock{position:relative;z-index:1;display:grid;grid-template-columns:1fr 1fr;min-height:78vh;border-top:1px solid var(--border)}
+.fvisual{background:var(--surf);display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+.cube-scene{width:280px;height:280px;perspective:900px}
+.cube{width:100%;height:100%;position:relative;transform-style:preserve-3d;animation:cubeRot 14s linear infinite;will-change:transform}
+.cface{position:absolute;inset:0;background:rgba(201,168,76,.04);border:1px solid rgba(201,168,76,.22);display:flex;align-items:center;justify-content:center;font-family:'Bebas Neue',sans-serif;font-size:1.4rem;letter-spacing:.1em;color:var(--gold);text-shadow:0 0 20px rgba(201,168,76,.4)}
+.cface.fr{transform:translateZ(140px)}
+.cface.bk{transform:translateZ(-140px) rotateY(180deg)}
+.cface.lt{transform:translateX(-140px) rotateY(-90deg)}
+.cface.rt{transform:translateX(140px) rotateY(90deg)}
+.cface.tp{transform:translateY(-140px) rotateX(90deg)}
+.cface.bt{transform:translateY(140px) rotateX(-90deg)}
+.oring{position:absolute;border-radius:50%;border:1px solid rgba(201,168,76,.13);animation:orbit linear infinite;will-change:transform}
+.oring:nth-child(1){width:380px;height:380px;inset:calc(50% - 190px);animation-duration:9s}
+.oring:nth-child(2){width:480px;height:480px;inset:calc(50% - 240px);animation-duration:14s;animation-direction:reverse;border-style:dashed}
+.oring:nth-child(3){width:580px;height:580px;inset:calc(50% - 290px);animation-duration:22s}
+.odot{position:absolute;top:-5px;left:50%;width:10px;height:10px;border-radius:50%;background:var(--gold);margin-left:-5px;box-shadow:0 0 14px var(--gold)}
+.fcontent{padding:5.5rem 4.5rem;display:flex;flex-direction:column;justify-content:center;background:var(--deep)}
+.flist{margin-top:2.5rem;list-style:none}
+.fitem{display:flex;gap:1.1rem;align-items:flex-start;padding:1.4rem 0;border-bottom:1px solid var(--border);opacity:0;transform:translateX(28px);transition:opacity .6s,transform .6s}
+.fitem.on{opacity:1;transform:translateX(0)}
+.fitem:last-child{border-bottom:none}
+.fcheck{width:22px;height:22px;flex-shrink:0;border:1px solid var(--gold);display:flex;align-items:center;justify-content:center;margin-top:3px;font-size:.6rem;color:var(--gold)}
+.ftext{font-size:.9rem;color:var(--muted);line-height:1.65}
+.ftext strong{color:var(--text);font-weight:500;display:block;margin-bottom:.2rem}
+
+/* ── TESTIMONIALS ── */
+.testo{position:relative;z-index:1;padding:7rem 0;overflow:hidden;background:var(--surf);border-top:1px solid var(--border);border-bottom:1px solid var(--border);contain:layout style}
+.trow{display:flex;gap:1.8rem;animation:tick 32s linear infinite;width:max-content;margin-bottom:1.8rem;will-change:transform}
+.trow.rev{animation-direction:reverse;animation-duration:38s}
+.tcard{will-change:transform;background:var(--surf2);border:1px solid var(--border);padding:2.2rem 1.9rem;width:360px;flex-shrink:0;position:relative;transition:transform .3s,border-color .3s}
+.tcard:hover{transform:translateY(-4px);border-color:rgba(201,168,76,.4)}
+.tcard::before{content:'\201C';font-family:Georgia,serif;font-size:4.5rem;color:var(--gold);opacity:.18;position:absolute;top:-8px;left:1.4rem;line-height:1}
+.ttext{font-size:.88rem;color:var(--muted);line-height:1.72;margin-bottom:1.4rem}
+.tauthor{display:flex;align-items:center;gap:.9rem}
+.tavatar{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--gold-d),var(--gold));display:flex;align-items:center;justify-content:center;font-family:'Space Mono',monospace;font-size:.65rem;color:var(--obs);font-weight:700;flex-shrink:0}
+.tname{font-size:.82rem;font-weight:500}
+.trole{font-size:.72rem;color:var(--muted)}
+
+/* ── PROCESS ── */
+.process{position:relative;z-index:1;padding:7rem 4rem;background:var(--deep)}
+.psteps{display:grid;grid-template-columns:repeat(5,1fr);margin-top:4.5rem;position:relative}
+.pline{position:absolute;top:27px;left:10%;right:10%;height:1px;background:var(--border);z-index:0;overflow:hidden}
+.pline-fill{height:100%;background:linear-gradient(90deg,var(--gold),var(--gold-l));width:0;transition:width 2.2s cubic-bezier(.4,0,.2,1)}
+.pline.on .pline-fill{width:100%}
+.step{display:flex;flex-direction:column;align-items:center;text-align:center;padding:0 .8rem;position:relative;z-index:1;opacity:0;transform:translateY(22px);transition:opacity .5s,transform .5s}
+.step.on{opacity:1;transform:translateY(0)}
+.step:nth-child(3){transition-delay:.1s}
+.step:nth-child(4){transition-delay:.2s}
+.step:nth-child(5){transition-delay:.3s}
+.step:nth-child(6){transition-delay:.4s}
+.step:nth-child(7){transition-delay:.5s}
+.snum{width:54px;height:54px;background:var(--obs);border:1px solid var(--gold);display:flex;align-items:center;justify-content:center;font-family:'Space Mono',monospace;font-size:.7rem;color:var(--gold);margin-bottom:1.8rem;transition:background .4s,box-shadow .4s,transform .3s}
+.step:hover .snum{background:var(--gold);color:var(--obs);box-shadow:0 0 40px rgba(201,168,76,.5);transform:scale(1.08)}
+
+/* 3D step titles */
+.stitle{font-weight:500;font-size:.88rem;margin-bottom:.65rem;text-shadow:1px 1px 0 #333,2px 2px 3px rgba(0,0,0,.5)}
+.sdesc{font-size:.78rem;color:var(--muted);line-height:1.6}
+
+/* ── CTA ── */
+.cta{position:relative;z-index:1;padding:9rem 4rem;text-align:center;overflow:hidden}
+.cta::before{content:'';position:absolute;top:50%;left:50%;width:700px;height:700px;background:radial-gradient(circle,rgba(201,168,76,.07) 0%,transparent 70%);transform:translate(-50%,-50%);pointer-events:none;animation:pulse 4s ease-in-out infinite}
+
+/* 3D CTA title */
+.cta-title{font-family:'Bebas Neue',sans-serif;font-size:clamp(3rem,8vw,8rem);line-height:.95;color:#fff;text-shadow:2px 2px 0 #aaa,4px 4px 0 #777,6px 6px 0 #444,8px 8px 0 #222,10px 10px 18px rgba(0,0,0,.85);margin-bottom:1.8rem}
+.cta-sub{color:var(--muted);font-size:1.05rem;max-width:480px;margin:0 auto 3rem}
+
+/* ── FOOTER ── */
+footer{position:relative;z-index:1;background:var(--obs);border-top:1px solid var(--border);padding:4rem;display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:3rem}
+.footer-logo{font-family:'Bebas Neue',sans-serif;font-size:2rem;letter-spacing:.15em;color:var(--gold);display:block;margin-bottom:.9rem;text-decoration:none;text-shadow:1px 1px 0 #a07020,2px 2px 4px rgba(0,0,0,.5)}
+.footer-tagline{font-size:.82rem;color:var(--muted);line-height:1.72}
+.fcol h4{font-family:'Space Mono',monospace;font-size:.62rem;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);margin-bottom:1.4rem}
+.fcol ul{list-style:none}
+.fcol li{margin-bottom:.7rem}
+.fcol a{font-size:.82rem;color:var(--muted);text-decoration:none;transition:color .3s}
+.fcol a:hover{color:var(--text)}
+.fbot{border-top:1px solid var(--border);padding:1.8rem 4rem;display:flex;align-items:center;justify-content:space-between;font-family:'Space Mono',monospace;font-size:.62rem;letter-spacing:.1em;color:var(--muted);position:relative;z-index:1;background:var(--obs)}
+
+/* ── SCROLL REVEAL ── */
+.rev{opacity:0;transform:translateY(36px);transition:opacity .8s cubic-bezier(.4,0,.2,1),transform .8s cubic-bezier(.4,0,.2,1)}
+.rev.on{opacity:1;transform:translateY(0)}
+.rev.d1{transition-delay:.1s}
+.rev.d2{transition-delay:.2s}
+.rev.d3{transition-delay:.3s}
+
+/* ── KEYFRAMES ── */
+@keyframes fadeUp{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:translateY(0)}}
+@keyframes tick{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@keyframes cubeRot{from{transform:rotateX(18deg) rotateY(0)}to{transform:rotateX(18deg) rotateY(360deg)}}
+@keyframes orbit{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+@keyframes pulse{0%,100%{transform:translate(-50%,-50%) scale(1);opacity:1}50%{transform:translate(-50%,-50%) scale(1.12);opacity:.65}}
+@keyframes scrollPulse{0%{transform:scaleY(0) translateY(-100%);opacity:0}40%{transform:scaleY(1) translateY(0);opacity:1}100%{transform:scaleY(0) translateY(100%);opacity:0}}
+
+/* ── RESPONSIVE ── */
+@media(max-width:900px){
+  nav{padding:1.2rem 1.5rem}
+  .nav-links{display:none}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .services-grid{grid-template-columns:1fr}
+  .fblock{grid-template-columns:1fr}
+  .psteps{grid-template-columns:1fr;gap:2rem}
+  .pline{display:none}
+  footer{grid-template-columns:1fr 1fr}
+}
+
+/* ── CUSTOM CURSOR INTERACTION ── */
+#cur, #ring {
+  pointer-events: none !important; 
+}
+#ring {
+  transition: width 0.2s ease, height 0.2s ease, background-color 0.2s ease !important;
+}
+
+/* ── MODAL BACKDROP ── */
+.nmodal{position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;background:rgba(5,5,7,.88);backdrop-filter:blur(8px);opacity:0;pointer-events:none;transition:opacity .35s}
+.nmodal.open{opacity:1;pointer-events:all}
+.nmodal-box{background:var(--surf2);border:1px solid var(--border);max-width:520px;width:90%;padding:3rem 2.8rem;position:relative;transform:translateY(24px) scale(.97);transition:transform .35s cubic-bezier(.34,1.2,.64,1);max-height:90vh;overflow-y:auto}
+.nmodal.open .nmodal-box{transform:translateY(0) scale(1)}
+.nmodal-close{position:absolute;top:1.2rem;right:1.4rem;background:none;border:none;color:var(--muted);font-size:1.3rem;line-height:1;transition:color .2s}
+.nmodal-close:hover{color:var(--gold)}
+.nmodal h3{font-family:'Bebas Neue',sans-serif;font-size:2.2rem;letter-spacing:.06em;color:var(--gold-l);margin-bottom:.4rem;text-shadow:1px 1px 0 #a07020,2px 2px 4px rgba(0,0,0,.5)}
+.nmodal p.sub{font-size:.83rem;color:var(--muted);margin-bottom:2rem;line-height:1.65}
+/* form inputs */
+.nfield{margin-bottom:1.1rem}
+.nfield label{display:block;font-family:'Space Mono',monospace;font-size:.62rem;letter-spacing:.15em;text-transform:uppercase;color:var(--gold);margin-bottom:.45rem}
+.nfield input,.nfield select,.nfield textarea{width:100%;background:var(--deep);border:1px solid var(--border);color:var(--text);padding:.75rem 1rem;font-family:'DM Sans',sans-serif;font-size:.9rem;outline:none;transition:border-color .3s;resize:vertical}
+.nfield input:focus,.nfield select:focus,.nfield textarea:focus{border-color:var(--gold)}
+.nfield textarea{min-height:90px}
+/* divider */
+.or-div{display:flex;align-items:center;gap:1rem;margin:1.3rem 0;color:var(--muted);font-size:.75rem;font-family:'Space Mono',monospace}
+.or-div::before,.or-div::after{content:'';flex:1;height:1px;background:var(--border)}
+/* google btn */
+.btn-google{width:100%;display:flex;align-items:center;justify-content:center;gap:.8rem;background:var(--deep);border:1px solid var(--border);color:var(--text);padding:.8rem;font-family:'Space Mono',monospace;font-size:.72rem;letter-spacing:.08em;transition:border-color .3s,background .3s}
+.btn-google:hover{border-color:var(--gold);background:var(--surf2)}
+/* tab toggle */
+.auth-tabs{display:flex;gap:0;margin-bottom:1.8rem;border:1px solid var(--border)}
+.auth-tab{flex:1;padding:.65rem;background:none;border:none;color:var(--muted);font-family:'Space Mono',monospace;font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;transition:all .3s}
+.auth-tab.active{background:var(--gold);color:var(--obs)}
+/* error */
+#auth-error{display:none;background:rgba(255,80,80,.1);border:1px solid rgba(255,80,80,.3);color:#ff8080;padding:.65rem 1rem;font-size:.78rem;margin-bottom:1rem;border-radius:2px}
+/* service detail */
+.sdetail-hero{font-size:3rem;margin-bottom:1rem}
+.sdetail-tag{font-family:'Space Mono',monospace;font-size:.6rem;letter-spacing:.2em;text-transform:uppercase;color:var(--gold-d);margin-bottom:.5rem}
+/* brief form */
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+/* video modal */
+.video-wrap{position:relative;padding-bottom:56.25%;height:0;overflow:hidden;margin-top:1.5rem;background:#000}
+.video-wrap iframe{position:absolute;inset:0;width:100%;height:100%;border:none}
+
+/* ── PALETTE SWITCHER ── */
+#palette-btn{position:fixed;right:1.5rem;bottom:5rem;z-index:8000;width:46px;height:46px;border-radius:50%;background:var(--gold);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:1.1rem;box-shadow:0 4px 24px rgba(201,168,76,.4);transition:transform .3s}
+#palette-btn:hover{transform:scale(1.1) rotate(30deg)}
+#palette-panel{position:fixed;right:1.5rem;bottom:6.5rem;z-index:7999;background:var(--surf2);border:1px solid var(--border);padding:1.2rem;min-width:200px;opacity:0;pointer-events:none;transform:translateY(10px);transition:opacity .3s,transform .3s}
+#palette-panel.open{opacity:1;pointer-events:all;transform:translateY(0)}
+#palette-panel h5{font-family:'Space Mono',monospace;font-size:.6rem;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);margin-bottom:.9rem}
+.prow{display:flex;align-items:center;gap:.7rem;padding:.4rem .5rem;cursor:pointer;transition:background .2s;border-radius:2px}
+.prow:hover{background:var(--surf)}
+.prow.active{background:rgba(201,168,76,.1)}
+.pswatch{width:20px;height:20px;border-radius:50%;flex-shrink:0;border:2px solid transparent}
+.prow.active .pswatch{border-color:var(--gold)}
+.plabel{font-size:.78rem;color:var(--text)}
+
+/* ── TOAST ── */
+#nexus-toast{position:fixed;bottom:2rem;left:50%;transform:translateX(-50%) translateY(20px);z-index:20000;background:var(--surf2);border:1px solid var(--gold);color:var(--text);padding:.75rem 2rem;font-family:'Space Mono',monospace;font-size:.72rem;letter-spacing:.08em;white-space:nowrap;opacity:0;transition:opacity .3s,transform .3s;pointer-events:none}
+#nexus-toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ── NAV ACTIVE STATE ── */
+.nav-links a.active-link{color:var(--gold)}
+.nav-links a.active-link::after{width:100%}
+</style>
+</head>
+<body>
+
+<div id="cur"></div>
+<div id="ring"></div>
+<canvas id="bgc"></canvas>
+
+<nav>
+  <a href="#" class="logo">NEXUS</a>
+  <ul class="nav-links">
+    <li><a href="#services">Services</a></li>
+    <li><a href="#about">About</a></li>
+    <li><a href="#process">Process</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <button class="nav-cta mag" id="nav-get-started" onclick="openModal('modal-auth')"><span>Get Started</span></button>
+</nav>
+
+<section class="hero" id="hero">
+  <div class="hero-eyebrow">Global Strategy Consulting</div>
+  <div class="hero-title" id="heroTitle">
+    DEFINE
+    <span class="line2">TOMORROW</span>
+  </div>
+  <p class="hero-subtitle">We engineer the future of enterprise — turning visionary ambition into measurable, compounding advantage.</p>
+  <div class="hero-actions">
+    <button class="btn-p mag" onclick="document.getElementById('services').scrollIntoView({behavior:'smooth'})">Explore Our Work</button>
+    <button class="btn-s mag" onclick="openVideoModal()">Watch Manifesto →</button>
+  </div>
+  <div class="hero-scroll">
+    <span>Scroll</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<div class="ticker">
+  <div class="ticker-track">
+    <span class="ticker-item"><span class="tdot"></span>Strategy</span>
+    <span class="ticker-item"><span class="tdot"></span>Innovation</span>
+    <span class="ticker-item"><span class="tdot"></span>Growth</span>
+    <span class="ticker-item"><span class="tdot"></span>Leadership</span>
+    <span class="ticker-item"><span class="tdot"></span>Transformation</span>
+    <span class="ticker-item"><span class="tdot"></span>Performance</span>
+    <span class="ticker-item"><span class="tdot"></span>Excellence</span>
+    <span class="ticker-item"><span class="tdot"></span>Global Reach</span>
+    <span class="ticker-item"><span class="tdot"></span>Strategy</span>
+    <span class="ticker-item"><span class="tdot"></span>Innovation</span>
+    <span class="ticker-item"><span class="tdot"></span>Growth</span>
+    <span class="ticker-item"><span class="tdot"></span>Leadership</span>
+    <span class="ticker-item"><span class="tdot"></span>Transformation</span>
+    <span class="ticker-item"><span class="tdot"></span>Performance</span>
+    <span class="ticker-item"><span class="tdot"></span>Excellence</span>
+    <span class="ticker-item"><span class="tdot"></span>Global Reach</span>
+  </div>
+</div>
+
+<section class="stats" id="stats">
+  <div class="stat rev">
+    <div class="stat-num"><span class="cu" data-t="340">0</span>+</div>
+    <div class="stat-label">Enterprise Clients</div>
+    <div class="stat-bar"></div>
+  </div>
+  <div class="stat rev d1">
+    <div class="stat-num">$<span class="cu" data-t="12">0</span>B</div>
+    <div class="stat-label">Value Created</div>
+    <div class="stat-bar"></div>
+  </div>
+  <div class="stat rev d2">
+    <div class="stat-num"><span class="cu" data-t="98">0</span>%</div>
+    <div class="stat-label">Client Retention</div>
+    <div class="stat-bar"></div>
+  </div>
+  <div class="stat rev d3">
+    <div class="stat-num"><span class="cu" data-t="47">0</span></div>
+    <div class="stat-label">Countries Active</div>
+    <div class="stat-bar"></div>
+  </div>
+</section>
+
+<section class="services" id="services">
+  <div class="section-header">
+    <div>
+      <div class="section-tag">What We Do</div>
+      <h2 class="s-title rev">Core<br>Capabilities</h2>
+    </div>
+    <a href="#" class="section-link">All Services →</a>
+  </div>
+  <div class="services-grid">
+    <div class="scard rev" onclick="openService(0)"><div class="scard-num">01</div><span class="scard-icon">◈</span><div class="scard-name">Corporate Strategy</div><p class="scard-desc">Redefine your competitive position with precision-engineered frameworks built for the velocity of modern markets.</p><div class="scard-arrow">Explore →</div></div>
+    <div class="scard rev d1" onclick="openService(1)"><div class="scard-num">02</div><span class="scard-icon">⬡</span><div class="scard-name">Digital Transformation</div><p class="scard-desc">We don't digitize your past — we architect your future, embedding intelligence across every layer of your organization.</p><div class="scard-arrow">Explore →</div></div>
+    <div class="scard rev d2" onclick="openService(2)"><div class="scard-num">03</div><span class="scard-icon">◎</span><div class="scard-name">M&amp;A Advisory</div><p class="scard-desc">From target identification to post-merger integration, we orchestrate transactions that create lasting enterprise value.</p><div class="scard-arrow">Explore →</div></div>
+    <div class="scard rev" onclick="openService(3)"><div class="scard-num">04</div><span class="scard-icon">⬟</span><div class="scard-name">Operations Excellence</div><p class="scard-desc">Eliminate friction, amplify throughput, and build organizations that compound efficiency over time.</p><div class="scard-arrow">Explore →</div></div>
+    <div class="scard rev d1" onclick="openService(4)"><div class="scard-num">05</div><span class="scard-icon">⬛</span><div class="scard-name">Market Expansion</div><p class="scard-desc">Navigate new geographies with confidence — deep local intelligence paired with global strategic architecture.</p><div class="scard-arrow">Explore →</div></div>
+    <div class="scard rev d2" onclick="openService(5)"><div class="scard-num">06</div><span class="scard-icon">◯</span><div class="scard-name">Leadership Acceleration</div><p class="scard-desc">Develop executive capability that drives culture, decisions, and performance at every level of the enterprise.</p><div class="scard-arrow">Explore →</div></div>
+  </div>
+</section>
+
+<div class="fblock" id="about">
+  <div class="fvisual">
+    <div class="oring"><div class="odot"></div></div>
+    <div class="oring"><div class="odot"></div></div>
+    <div class="oring"><div class="odot"></div></div>
+    <div class="cube-scene">
+      <div class="cube">
+        <div class="cface fr">NEXUS</div>
+        <div class="cface bk">NEXUS</div>
+        <div class="cface lt">STRAT</div>
+        <div class="cface rt">VALUE</div>
+        <div class="cface tp">GROW</div>
+        <div class="cface bt">WIN</div>
+      </div>
+    </div>
+  </div>
+  <div class="fcontent">
+    <div class="section-tag">The Nexus Edge</div>
+    <h2 class="s-title gold rev">Built For<br>Complexity</h2>
+    <p style="margin-top:1.4rem;font-size:.9rem;color:var(--muted);line-height:1.8;max-width:420px" class="rev d1">We operate at the intersection of strategy, technology, and human capital — where the most consequential business decisions are made.</p>
+    <ul class="flist" id="flist">
+      <li class="fitem"><div class="fcheck">✓</div><div class="ftext"><strong>Proprietary Intelligence Platform</strong>Real-time market signals analyzed across 120+ data sources to inform every strategic recommendation.</div></li>
+      <li class="fitem"><div class="fcheck">✓</div><div class="ftext"><strong>Senior-Led Delivery</strong>No bait-and-switch. Your partners are the practitioners who've built and led global enterprises.</div></li>
+      <li class="fitem"><div class="fcheck">✓</div><div class="ftext"><strong>Outcome Accountability</strong>We tie our fees to your results. Our success is measured in value delivered, not decks produced.</div></li>
+      <li class="fitem"><div class="fcheck">✓</div><div class="ftext"><strong>Global Network, Local Depth</strong>47 markets, 1,200+ practitioners, one unified methodology calibrated to your context.</div></li>
+    </ul>
+  </div>
+</div>
+
+<section class="testo">
+  <div class="trow">
+    <div class="tcard"><p class="ttext">Nexus didn't just advise us — they restructured how we think about competitive advantage. The results: 40% revenue growth in 18 months.</p><div class="tauthor"><div class="tavatar">JM</div><div><div class="tname">James Marconi</div><div class="trole">CEO, Vertex Capital Group</div></div></div></div>
+    <div class="tcard"><p class="ttext">The M&amp;A work they did for us was exceptional. Every detail, every risk scenario mapped. The deal closed on time, on terms, and exceeded projections.</p><div class="tauthor"><div class="tavatar">SL</div><div><div class="tname">Sophia Lin</div><div class="trole">CFO, Meridian Industries</div></div></div></div>
+    <div class="tcard"><p class="ttext">We entered three new markets in 12 months with Nexus as our navigator. The intelligence they brought to each entry was unlike anything we'd seen.</p><div class="tauthor"><div class="tavatar">AK</div><div><div class="tname">Arjun Kapoor</div><div class="trole">President, Altara Global</div></div></div></div>
+    <div class="tcard"><p class="ttext">Our digital transformation went from a 3-year roadmap to 14-month execution. Nexus compressed time without sacrificing quality or alignment.</p><div class="tauthor"><div class="tavatar">EP</div><div><div class="tname">Elena Petrov</div><div class="trole">COO, Strata Technologies</div></div></div></div>
+    <div class="tcard"><p class="ttext">Nexus didn't just advise us — they restructured how we think about competitive advantage. The results: 40% revenue growth in 18 months.</p><div class="tauthor"><div class="tavatar">JM</div><div><div class="tname">James Marconi</div><div class="trole">CEO, Vertex Capital Group</div></div></div></div>
+    <div class="tcard"><p class="ttext">The M&amp;A work they did for us was exceptional. Every detail, every risk scenario mapped. The deal closed on time, on terms, and exceeded projections.</p><div class="tauthor"><div class="tavatar">SL</div><div><div class="tname">Sophia Lin</div><div class="trole">CFO, Meridian Industries</div></div></div></div>
+  </div>
+  <div class="trow rev">
+    <div class="tcard"><p class="ttext">The strategic clarity they brought to our leadership team changed how we make decisions at every level. Worth 10x the investment.</p><div class="tauthor"><div class="tavatar">RW</div><div><div class="tname">Rachel Webb</div><div class="trole">Board Chair, Pinnacle Corp</div></div></div></div>
+    <div class="tcard"><p class="ttext">We came in for operational efficiency and left with a complete competitive playbook. Their senior partners genuinely think like owners.</p><div class="tauthor"><div class="tavatar">DO</div><div><div class="tname">David Osei</div><div class="trole">MD, Carston Group</div></div></div></div>
+    <div class="tcard"><p class="ttext">Our EBITDA expanded by 28% in year one post-engagement. I've worked with every major firm — Nexus operates on a different level entirely.</p><div class="tauthor"><div class="tavatar">MT</div><div><div class="tname">Marco Torrini</div><div class="trole">CEO, Eura Holdings</div></div></div></div>
+    <div class="tcard"><p class="ttext">The strategic clarity they brought to our leadership team changed how we make decisions at every level. Worth 10x the investment.</p><div class="tauthor"><div class="tavatar">RW</div><div><div class="tname">Rachel Webb</div><div class="trole">Board Chair, Pinnacle Corp</div></div></div></div>
+    <div class="tcard"><p class="ttext">We came in for operational efficiency and left with a complete competitive playbook. Their senior partners genuinely think like owners.</p><div class="tauthor"><div class="tavatar">DO</div><div><div class="tname">David Osei</div><div class="trole">MD, Carston Group</div></div></div></div>
+    <div class="tcard"><p class="ttext">Our EBITDA expanded by 28% in year one post-engagement. I've worked with every major firm — Nexus operates on a different level entirely.</p><div class="tauthor"><div class="tavatar">MT</div><div><div class="tname">Marco Torrini</div><div class="trole">CEO, Eura Holdings</div></div></div></div>
+  </div>
+</section>
+
+<section class="process" id="process">
+  <div class="section-header">
+    <div>
+      <div class="section-tag">How We Work</div>
+      <h2 class="s-title rev">The Nexus<br>Method</h2>
+    </div>
+  </div>
+  <div class="psteps" id="psteps">
+    <div class="pline" id="pline"><div class="pline-fill"></div></div>
+    <div class="step"><div class="snum">01</div><div class="stitle">Discovery</div><p class="sdesc">Deep diagnostic of your organization, market, and competitive landscape.</p></div>
+    <div class="step"><div class="snum">02</div><div class="stitle">Synthesis</div><p class="sdesc">Translating raw intelligence into clear strategic insight and options.</p></div>
+    <div class="step"><div class="snum">03</div><div class="stitle">Design</div><p class="sdesc">Co-creating strategies that are ambitious, executable, and uniquely yours.</p></div>
+    <div class="step"><div class="snum">04</div><div class="stitle">Deploy</div><p class="sdesc">Implementation support that bridges strategy and real-world performance.</p></div>
+    <div class="step"><div class="snum">05</div><div class="stitle">Accelerate</div><p class="sdesc">Continuous performance measurement and adaptive strategy refinement.</p></div>
+  </div>
+</section>
+
+<section class="cta" id="contact">
+  <h2 class="cta-title rev">Ready to<br>Lead?</h2>
+  <p class="cta-sub rev d1">The organizations that define the next decade are making moves today. Let's build yours.</p>
+  <div style="display:flex;gap:1.5rem;justify-content:center" class="rev d2">
+    <button class="btn-p mag" style="font-size:.88rem;padding:1.1rem 3.5rem" onclick="openModal('modal-brief')">Schedule a Brief</button>
+    <button class="btn-s mag" style="font-size:.88rem;padding:1.1rem 3.5rem" onclick="downloadCredentials()">Download Credentials</button>
+  </div>
+</section>
+
+<footer>
+  <div>
+    <a href="#" class="footer-logo">NEXUS</a>
+    <p class="footer-tagline">Defining the future of enterprise through precision strategy and uncompromising execution.</p>
+    <div style="margin-top:1.8rem;display:flex;gap:1rem">
+      <a href="#" style="color:var(--muted);font-size:1.1rem;text-decoration:none;transition:color .3s" onmouseover="this.style.color='#C9A84C'" onmouseout="this.style.color='var(--muted)'">in</a>
+      <a href="#" style="color:var(--muted);font-size:1.1rem;text-decoration:none;transition:color .3s" onmouseover="this.style.color='#C9A84C'" onmouseout="this.style.color='var(--muted)'">𝕏</a>
+    </div>
+  </div>
+  <div class="fcol"><h4>Services</h4><ul><li><a href="#">Corporate Strategy</a></li><li><a href="#">Digital Transformation</a></li><li><a href="#">M&amp;A Advisory</a></li><li><a href="#">Operations Excellence</a></li><li><a href="#">Market Expansion</a></li></ul></div>
+  <div class="fcol"><h4>Company</h4><ul><li><a href="#">About Nexus</a></li><li><a href="#">Leadership</a></li><li><a href="#">Careers</a></li><li><a href="#">Case Studies</a></li><li><a href="#">Insights</a></li></ul></div>
+  <div class="fcol"><h4>Global Offices</h4><ul><li><a href="#">New York</a></li><li><a href="#">London</a></li><li><a href="#">Singapore</a></li><li><a href="#">Dubai</a></li><li><a href="#">Tokyo</a></li></ul></div>
+</footer>
+<div class="fbot">
+  <span>© 2026 NEXUS. All rights reserved.</span>
+  <span>Privacy Policy · Terms · Cookies</span>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged }
+  from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyCtTqpZOcfUXCguIpAJApBCPj3-KRkqxr4",
+  authDomain: "nexus-business-3f896.firebaseapp.com",
+  projectId: "nexus-business-3f896",
+  storageBucket: "nexus-business-3f896.firebasestorage.app",
+  messagingSenderId: "343065937854",
+  appId: "1:343065937854:web:f1e6ba35a638f1b3f35bef",
+  measurementId: "G-NHBSJ3EW1H"
+};
+
+const app  = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const gprov = new GoogleAuthProvider();
+
+window._fbAuth = auth;
+
+window.fbGoogleSignIn = async () => {
+  try {
+    const res = await signInWithPopup(auth, gprov);
+    nexusAuthSuccess(res.user);
+  } catch(e){ nexusAuthError(e.message); }
+};
+
+window.fbEmailSignIn = async (email, pw) => {
+  try {
+    const res = await signInWithEmailAndPassword(auth, email, pw);
+    nexusAuthSuccess(res.user);
+  } catch(e){ nexusAuthError(e.message); }
+};
+
+window.fbEmailSignUp = async (email, pw) => {
+  try {
+    const res = await createUserWithEmailAndPassword(auth, email, pw);
+    nexusAuthSuccess(res.user);
+  } catch(e){ nexusAuthError(e.message); }
+};
+
+window.fbSignOut = async () => {
+  await signOut(auth);
+  nexusToast('Signed out successfully');
+  updateNavForAuth(null);
+};
+
+onAuthStateChanged(auth, user => updateNavForAuth(user));
+
+function nexusAuthSuccess(user) {
+  closeModal('modal-auth');
+  nexusToast(`Welcome, ${user.displayName || user.email}`);
+  updateNavForAuth(user);
+}
+function nexusAuthError(msg) {
+  const el = document.getElementById('auth-error');
+  if(el){ el.textContent = msg; el.style.display='block'; }
+}
+function updateNavForAuth(user) {
+  const btn = document.getElementById('nav-get-started');
+  if(!btn) return;
+  if(user) {
+    btn.innerHTML = `<span>${(user.displayName||user.email||'Account').split(' ')[0]} ▾</span>`;
+    btn.onclick = () => {
+      if(confirm('Sign out of Nexus?')) window.fbSignOut();
+    };
+  } else {
+    btn.innerHTML = '<span>Get Started</span>';
+    btn.onclick = () => openModal('modal-auth');
+  }
+}
+</script>
+
+<div class="nmodal" id="modal-auth">
+  <div class="nmodal-box">
+    <button class="nmodal-close" onclick="closeModal('modal-auth')">✕</button>
+    <h3>Access Nexus</h3>
+    <p class="sub">Sign in or create an account to engage with our team.</p>
+    <div class="auth-tabs">
+      <button class="auth-tab active" onclick="switchAuthTab('signin')">Sign In</button>
+      <button class="auth-tab" onclick="switchAuthTab('signup')">Create Account</button>
+    </div>
+    <div id="auth-error"></div>
+    <button class="btn-google" onclick="window.fbGoogleSignIn()">
+      <svg width="18" height="18" viewBox="0 0 18 18"><path fill="#4285F4" d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844a4.14 4.14 0 0 1-1.796 2.716v2.259h2.908c1.702-1.567 2.684-3.875 2.684-6.615z"/><path fill="#34A853" d="M9 18c2.43 0 4.467-.806 5.956-2.18l-2.908-2.259c-.806.54-1.837.86-3.048.86-2.344 0-4.328-1.584-5.036-3.711H.957v2.332A8.997 8.997 0 0 0 9 18z"/><path fill="#FBBC05" d="M3.964 10.71A5.41 5.41 0 0 1 3.682 9c0-.593.102-1.17.282-1.71V4.958H.957A8.996 8.996 0 0 0 0 9c0 1.452.348 2.827.957 4.042l3.007-2.332z"/><path fill="#EA4335" d="M9 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.58C13.463.891 11.426 0 9 0A8.997 8.997 0 0 0 .957 4.958L3.964 6.29C4.672 4.163 6.656 3.58 9 3.58z"/></svg>
+      Continue with Google
+    </button>
+    <div class="or-div">or</div>
+    <div class="nfield"><label>Email</label><input type="email" id="auth-email" placeholder="you@company.com"></div>
+    <div class="nfield"><label>Password</label><input type="password" id="auth-pw" placeholder="••••••••"></div>
+    <div id="auth-name-field" class="nfield" style="display:none"><label>Full Name</label><input type="text" id="auth-name" placeholder="Your name"></div>
+    <button class="btn-p mag" style="width:100%;margin-top:.5rem;justify-content:center;display:flex" id="auth-submit-btn" onclick="handleAuthSubmit()">
+      <span id="auth-submit-label">Sign In</span>
+    </button>
+  </div>
+</div>
+
+<div class="nmodal" id="modal-video">
+  <div class="nmodal-box" style="max-width:700px">
+    <button class="nmodal-close" onclick="closeModal('modal-video')">✕</button>
+    <h3>Our Manifesto</h3>
+    <p class="sub">The philosophy that drives every engagement we take on.</p>
+    <div class="video-wrap">
+      <iframe id="manifesto-iframe" src="about:blank" allowfullscreen></iframe>
+    </div>
+    <p style="font-size:.75rem;color:var(--muted);margin-top:1rem;font-family:'Space Mono',monospace">Replace the iframe src with your actual video embed URL in the HTML.</p>
+  </div>
+</div>
+
+<div class="nmodal" id="modal-brief">
+  <div class="nmodal-box">
+    <button class="nmodal-close" onclick="closeModal('modal-brief')">✕</button>
+    <h3>Schedule A Brief</h3>
+    <p class="sub">Tell us about your challenge. A senior partner will reach out within 24 hours.</p>
+    <div class="form-row">
+      <div class="nfield"><label>First Name</label><input type="text" id="brief-fname" placeholder="James"></div>
+      <div class="nfield"><label>Last Name</label><input type="text" id="brief-lname" placeholder="Marconi"></div>
+    </div>
+    <div class="nfield"><label>Company</label><input type="text" id="brief-co" placeholder="Vertex Capital Group"></div>
+    <div class="nfield"><label>Work Email</label><input type="email" id="brief-email" placeholder="j.marconi@vertex.com"></div>
+    <div class="nfield"><label>Area of Interest</label>
+      <select id="brief-area">
+        <option value="">Select a service…</option>
+        <option>Corporate Strategy</option>
+        <option>Digital Transformation</option>
+        <option>M&A Advisory</option>
+        <option>Operations Excellence</option>
+        <option>Market Expansion</option>
+        <option>Leadership Acceleration</option>
+      </select>
+    </div>
+    <div class="nfield"><label>Your Challenge (optional)</label><textarea id="brief-msg" placeholder="Briefly describe the challenge or opportunity you're navigating…"></textarea></div>
+    <button class="btn-p mag" style="width:100%;display:flex;justify-content:center;margin-top:.5rem" onclick="submitBrief()"><span>Submit Request</span></button>
+  </div>
+</div>
+
+<div class="nmodal" id="modal-service">
+  <div class="nmodal-box">
+    <button class="nmodal-close" onclick="closeModal('modal-service')">✕</button>
+    <div id="service-detail-body"></div>
+    <button class="btn-p mag" style="margin-top:2rem;display:inline-flex" onclick="closeModal('modal-service');openModal('modal-brief')"><span>Schedule a Brief →</span></button>
+  </div>
+</div>
+
+<button id="palette-btn" title="Change theme">🎨</button>
+<div id="palette-panel">
+  <h5>Color Theme</h5>
+  <div class="prow active" data-palette="gold" onclick="applyPalette(this)">
+    <div class="pswatch" style="background:linear-gradient(135deg,#C9A84C,#F0D080)"></div>
+    <span class="plabel">Gold (Default)</span>
+  </div>
+  <div class="prow" data-palette="silver" onclick="applyPalette(this)">
+    <div class="pswatch" style="background:linear-gradient(135deg,#8899aa,#ccdde6)"></div>
+    <span class="plabel">Silver Ice</span>
+  </div>
+  <div class="prow" data-palette="crimson" onclick="applyPalette(this)">
+    <div class="pswatch" style="background:linear-gradient(135deg,#8B1A1A,#E05050)"></div>
+    <span class="plabel">Crimson Edge</span>
+  </div>
+  <div class="prow" data-palette="emerald" onclick="applyPalette(this)">
+    <div class="pswatch" style="background:linear-gradient(135deg,#1A5C3A,#3DD68C)"></div>
+    <span class="plabel">Emerald Growth</span>
+  </div>
+  <div class="prow" data-palette="cobalt" onclick="applyPalette(this)">
+    <div class="pswatch" style="background:linear-gradient(135deg,#1A3A6B,#4488FF)"></div>
+    <span class="plabel">Cobalt Vision</span>
+  </div>
+</div>
+
+<div id="nexus-toast"></div>
+
+<script>
+/* ── CURSOR ── */
+const cur = document.getElementById('cur');
+const ring = document.getElementById('ring');
+const heroTitle = document.getElementById('heroTitle');
+let mx=0,my=0,rx=0,ry=0;
+let heroTiltFrame=0;
+
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;},{ passive:true });
+
+document.querySelectorAll('a,button').forEach(el=>{
+  el.addEventListener('mouseenter',()=>document.body.classList.add('hov'));
+  el.addEventListener('mouseleave',()=>document.body.classList.remove('hov'));
+});
+
+/* ── PARTICLE CANVAS ── */
+const canvas=document.getElementById('bgc');
+const ctx=canvas.getContext('2d',{alpha:true});
+let W,H,pts=[];
+
+// Offscreen canvas for the static grid — drawn once, composited cheaply
+let gridCanvas=null,gridCtx=null;
+function buildGrid(){
+  gridCanvas=document.createElement('canvas');
+  gridCanvas.width=W; gridCanvas.height=H;
+  gridCtx=gridCanvas.getContext('2d');
+  gridCtx.strokeStyle='rgba(201,168,76,.022)'; gridCtx.lineWidth=1;
+  for(let x=0;x<W;x+=90){gridCtx.beginPath();gridCtx.moveTo(x,0);gridCtx.lineTo(x,H);gridCtx.stroke();}
+  for(let y=0;y<H;y+=90){gridCtx.beginPath();gridCtx.moveTo(0,y);gridCtx.lineTo(W,y);gridCtx.stroke();}
+}
+
+function rsz(){
+  W=canvas.width=window.innerWidth;
+  H=canvas.height=window.innerHeight;
+  buildGrid();
+}
+rsz();
+let resizeTimer;
+window.addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>{rsz();initP();},150);},{passive:true});
+
+function initP(){
+  pts=[];
+  // Reduced cap: 55 max (was 90), larger area divisor
+  const N=Math.min(Math.floor(W*H/22000),55);
+  for(let i=0;i<N;i++) pts.push({
+    x:Math.random()*W, y:Math.random()*H,
+    vx:(Math.random()-.5)*.22, vy:(Math.random()-.5)*.22,
+    r:Math.random()*1.2+.4, a:Math.random()*.4+.08
+  });
+}
+initP();
+
+// Spatial grid for O(n) connection checks instead of O(n²)
+const CELL=130; // connection distance
+let grid={};
+function buildSpatialGrid(){
+  grid={};
+  for(let i=0;i<pts.length;i++){
+    const p=pts[i];
+    const cx=Math.floor(p.x/CELL), cy=Math.floor(p.y/CELL);
+    const key=`${cx},${cy}`;
+    if(!grid[key]) grid[key]=[];
+    grid[key].push(i);
+  }
+}
+
+let paused=false;
+document.addEventListener('visibilitychange',()=>{ paused=document.hidden; });
+
+/* ── SINGLE MERGED rAF LOOP ── */
+function loop(){
+  if(!paused){
+    // Cursor
+    rx+=(mx-rx)*.14; ry+=(my-ry)*.14;
+    cur.style.transform=`translate3d(${mx}px,${my}px,0) translate(-50%,-50%)`;
+    ring.style.transform=`translate3d(${rx}px,${ry}px,0) translate(-50%,-50%)`;
+
+    // Hero tilt — only every 3rd frame to halve style writes
+    if(heroTitle && (heroTiltFrame=(heroTiltFrame+1)%3)===0){
+      const cx=W/2, cy=H/2;
+      heroTitle.style.transform=`perspective(800px) rotateX(${(my-cy)/cy*6}deg) rotateY(${(mx-cx)/cx*-6}deg)`;
+    }
+
+    // Canvas
+    ctx.clearRect(0,0,W,H);
+    ctx.drawImage(gridCanvas,0,0); // paint pre-rendered grid instantly
+
+    // Update + draw particles
+    ctx.fillStyle='rgba(201,168,76,1)'; // set once, vary alpha via globalAlpha trick below
+    for(let p of pts){
+      const dx=mx-p.x, dy=my-p.y, dSq=dx*dx+dy*dy;
+      if(dSq<25600&&dSq>0){const d=Math.sqrt(dSq);p.vx-=(dx/d)*.035;p.vy-=(dy/d)*.035;}
+      p.vx*=.993; p.vy*=.993;
+      p.x+=p.vx; p.y+=p.vy;
+      if(p.x<0)p.x=W; if(p.x>W)p.x=0;
+      if(p.y<0)p.y=H; if(p.y>H)p.y=0;
+      ctx.globalAlpha=p.a;
+      ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,Math.PI*2); ctx.fill();
+    }
+    ctx.globalAlpha=1;
+
+    // Connections via spatial grid — O(n) instead of O(n²)
+    buildSpatialGrid();
+    const CELLSQ=CELL*CELL;
+    ctx.lineWidth=.5;
+    for(let i=0;i<pts.length;i++){
+      const a=pts[i];
+      const cx0=Math.floor(a.x/CELL), cy0=Math.floor(a.y/CELL);
+      for(let nx=cx0-1;nx<=cx0+1;nx++) for(let ny=cy0-1;ny<=cy0+1;ny++){
+        const bucket=grid[`${nx},${ny}`];
+        if(!bucket) continue;
+        for(let j=0;j<bucket.length;j++){
+          const bi=bucket[j];
+          if(bi<=i) continue; // avoid duplicates
+          const b=pts[bi];
+          const dx=a.x-b.x, dy=a.y-b.y, dSq=dx*dx+dy*dy;
+          if(dSq<CELLSQ){
+            const d=Math.sqrt(dSq);
+            ctx.strokeStyle=`rgba(201,168,76,${.14*(1-d/CELL)})`;
+            ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y); ctx.stroke();
+          }
+        }
+      }
+    }
+  }
+  requestAnimationFrame(loop);
+}
+loop();
+
+/* ── SCROLL REVEAL ── */
+const revEls=document.querySelectorAll('.rev');
+const revObs=new IntersectionObserver(es=>{
+  es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('on');revObs.unobserve(e.target);}});
+},{threshold:.12});
+revEls.forEach(el=>revObs.observe(el));
+
+/* ── STATS ── */
+document.querySelectorAll('.stat').forEach(el=>{
+  new IntersectionObserver(es=>{
+    es.forEach(e=>{
+      if(!e.isIntersecting) return;
+      e.target.classList.add('on');
+      const c=e.target.querySelector('.cu');
+      if(c&&!c.dataset.done){
+        c.dataset.done='1';
+        const tgt=+c.dataset.t,dur=2000,t0=performance.now();
+        (function up(now){
+          const p=Math.min((now-t0)/dur,1),v=1-Math.pow(1-p,4);
+          c.textContent=Math.floor(v*tgt);
+          if(p<1)requestAnimationFrame(up);else c.textContent=tgt;
+        })(t0);
+      }
+    });
+  },{threshold:.3}).observe(el);
+});
+
+/* ── FEATURE ITEMS ── */
+document.querySelectorAll('.fitem').forEach((el,i)=>{
+  new IntersectionObserver(es=>{
+    es.forEach(e=>{
+      if(!e.isIntersecting) return;
+      setTimeout(()=>e.target.classList.add('on'),i*130);
+    });
+  },{threshold:.2}).observe(el);
+});
+
+/* ── PROCESS LINE + STEPS ── */
+const pline=document.getElementById('pline');
+document.querySelectorAll('.step').forEach((el,i)=>{
+  new IntersectionObserver(es=>{
+    es.forEach(e=>{
+      if(!e.isIntersecting) return;
+      el.classList.add('on');
+      if(pline) pline.classList.add('on');
+    });
+  },{threshold:.25}).observe(el);
+});
+
+/* ── HERO PARALLAX (Throttled using requestAnimationFrame) ── */
+let scrollTicking = false;
+window.addEventListener('scroll',()=>{
+  if(!scrollTicking) {
+    window.requestAnimationFrame(() => {
+      const h=document.getElementById('hero');
+      if(h) h.style.transform=`translate3d(0, ${window.scrollY*.28}px, 0)`;
+      scrollTicking = false;
+    });
+    scrollTicking = true;
+  }
+},{ passive:true });
+
+/* ── MAGNETIC BUTTONS ── */
+document.querySelectorAll('.mag').forEach(btn=>{
+  btn.addEventListener('mousemove',e=>{
+    const r=btn.getBoundingClientRect();
+    const x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2;
+    btn.style.transform=`translate(${x*.18}px,${y*.25}px)`;
+  });
+  btn.addEventListener('mouseleave',()=>btn.style.transform='');
+});
+
+/* ── 3D TILT on service cards ── */
+document.querySelectorAll('.scard').forEach(card=>{
+  let tiltRaf=null;
+  card.addEventListener('mouseenter',()=>card.style.transition='transform .08s,background .45s');
+  card.addEventListener('mousemove',e=>{
+    if(tiltRaf) return;
+    tiltRaf=requestAnimationFrame(()=>{
+      tiltRaf=null;
+      const r=card.getBoundingClientRect();
+      const x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;
+      card.style.transform=`perspective(700px) rotateX(${-y*9}deg) rotateY(${x*9}deg) scale(1.025)`;
+    });
+  });
+  card.addEventListener('mouseleave',()=>{
+    if(tiltRaf){cancelAnimationFrame(tiltRaf);tiltRaf=null;}
+    card.style.transition='transform .65s cubic-bezier(.23,1,.32,1),background .45s';
+    card.style.transform='';
+  });
+});
+
+/* ── 3D TILT on testimonial cards ── */
+document.querySelectorAll('.tcard').forEach(card=>{
+  let tiltRaf=null;
+  card.addEventListener('mousemove',e=>{
+    if(tiltRaf) return; // throttle to 1 per frame
+    tiltRaf=requestAnimationFrame(()=>{
+      tiltRaf=null;
+      const r=card.getBoundingClientRect();
+      const x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;
+      card.style.transform=`perspective(600px) rotateX(${-y*6}deg) rotateY(${x*6}deg) translateY(-4px)`;
+    });
+  });
+  card.addEventListener('mouseleave',()=>{
+    if(tiltRaf){cancelAnimationFrame(tiltRaf);tiltRaf=null;}
+    card.style.transition='transform .6s cubic-bezier(.23,1,.32,1),border-color .3s';
+    card.style.transform='';
+  });
+  card.addEventListener('mouseenter',()=>card.style.transition='transform .08s,border-color .3s');
+});
+
+/* ══════════════════════════════════════════
+   MODAL SYSTEM
+══════════════════════════════════════════ */
+function openModal(id){
+  document.getElementById(id).classList.add('open');
+  document.body.style.overflow='hidden';
+  document.body.classList.add('modal-open');
+}
+
+function closeModal(id){
+  document.getElementById(id).classList.remove('open');
+  document.body.style.overflow='';
+  // Only restore custom cursor if all modals are closed
+  if(document.querySelectorAll('.nmodal.open').length === 0) {
+      document.body.classList.remove('modal-open');
+  }
+}
+// close on backdrop click
+document.querySelectorAll('.nmodal').forEach(m=>{
+  m.addEventListener('click',e=>{ if(e.target===m) closeModal(m.id); });
+});
+// close on Escape
+document.addEventListener('keydown',e=>{ if(e.key==='Escape') document.querySelectorAll('.nmodal.open').forEach(m=>closeModal(m.id)); });
+
+/* ── AUTH TABS ── */
+let authMode = 'signin';
+function switchAuthTab(mode){
+  authMode = mode;
+  document.querySelectorAll('.auth-tab').forEach((t,i)=>{
+    t.classList.toggle('active', (mode==='signin'&&i===0)||(mode==='signup'&&i===1));
+  });
+  document.getElementById('auth-name-field').style.display = mode==='signup'?'block':'none';
+  document.getElementById('auth-submit-label').textContent = mode==='signin'?'Sign In':'Create Account';
+  document.getElementById('auth-error').style.display='none';
+}
+function handleAuthSubmit(){
+  const email=document.getElementById('auth-email').value.trim();
+  const pw=document.getElementById('auth-pw').value;
+  if(!email||!pw){ nexusAuthError('Please fill in email and password.'); return; }
+  if(authMode==='signin') window.fbEmailSignIn(email,pw);
+  else window.fbEmailSignUp(email,pw);
+}
+
+/* ── VIDEO MODAL ── */
+function openVideoModal(){
+  const videoSrc = 'https://www.youtube.com/embed/dQw4w9WgXcQ?autoplay=1';
+  document.getElementById('manifesto-iframe').src = videoSrc;
+  openModal('modal-video');
+}
+// pause video on close
+document.getElementById('modal-video').addEventListener('click',e=>{
+  if(e.target.classList.contains('nmodal')||e.target.classList.contains('nmodal-close')){
+    document.getElementById('manifesto-iframe').src='about:blank';
+  }
+});
+document.querySelector('#modal-video .nmodal-close').addEventListener('click',()=>{
+  document.getElementById('manifesto-iframe').src='about:blank';
+});
+
+/* ── BRIEF FORM ── */
+function submitBrief(){
+  const fname=document.getElementById('brief-fname').value.trim();
+  const email=document.getElementById('brief-email').value.trim();
+  if(!fname||!email){ nexusToast('Please fill in name and email.'); return; }
+  closeModal('modal-brief');
+  nexusToast('Request received — expect a response within 24 hours.');
+}
+
+/* ── CREDENTIALS DOWNLOAD ── */
+function downloadCredentials(){
+  const content = `NEXUS — Credentials Pack\n\nThis file is a placeholder.\nReplace with your actual credentials PDF.\n\n• 340+ Enterprise Clients\n• $12B Value Created\n• 98% Client Retention\n• 47 Countries Active`;
+  const blob = new Blob([content],{type:'text/plain'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'NEXUS_Credentials.txt';
+  a.click();
+  nexusToast('Credentials downloaded');
+}
+
+/* ── SERVICE DATA & MODAL ── */
+const SERVICES=[
+  {icon:'◈',num:'01',name:'Corporate Strategy',desc:'Redefine your competitive position with precision-engineered frameworks built for the velocity of modern markets.',details:['Competitive landscape mapping and war-gaming','Portfolio optimization and capital allocation strategy','Board-level advisory and governance design','Long-range scenario planning across 3–10 year horizons'],kpi:'Clients average 2.4× faster strategic clarity'},
+  {icon:'⬡',num:'02',name:'Digital Transformation',desc:'We don\'t digitize your past — we architect your future, embedding intelligence across every layer of your organization.',details:['End-to-end technology roadmap design','AI and automation integration strategy','Data architecture and governance frameworks','Change management and organizational capability building'],kpi:'Average 14-month transformation execution (vs 3-year industry standard)'},
+  {icon:'◎',num:'03',name:'M&A Advisory',desc:'From target identification to post-merger integration, we orchestrate transactions that create lasting enterprise value.',details:['Target screening and due diligence frameworks','Deal structuring and negotiation support','Post-merger integration planning and execution','Synergy identification and value capture'],kpi:'$12B+ in transactions advised with 94% close rate'},
+  {icon:'⬟',num:'04',name:'Operations Excellence',desc:'Eliminate friction, amplify throughput, and build organizations that compound efficiency over time.',details:['End-to-end process redesign and optimization','Supply chain resilience and restructuring','Cost transformation without capability loss','Performance management system design'],kpi:'Average 28% EBITDA improvement within 12 months'},
+  {icon:'⬛',num:'05',name:'Market Expansion',desc:'Navigate new geographies with confidence — deep local intelligence paired with global strategic architecture.',details:['Market entry feasibility and go-to-market design','Regulatory landscape navigation','Local partnership identification and structuring','Commercial model adaptation for new contexts'],kpi:'3 new market entries per client on average per engagement'},
+  {icon:'◯',num:'06',name:'Leadership Acceleration',desc:'Develop executive capability that drives culture, decisions, and performance at every level of the enterprise.',details:['Executive team alignment and effectiveness programs','Succession planning and talent architecture','Culture transformation and change leadership','High-potential leadership development tracks'],kpi:'87% of sponsored leaders promoted within 18 months'},
+];
+function openService(i){
+  const s=SERVICES[i];
+  document.getElementById('service-detail-body').innerHTML=`
+    <div class="sdetail-tag">// Service ${s.num}</div>
+    <div class="sdetail-hero">${s.icon}</div>
+    <h3>${s.name}</h3>
+    <p class="sub">${s.desc}</p>
+    <ul style="list-style:none;margin-top:1.4rem">
+      ${s.details.map(d=>`<li style="display:flex;gap:.8rem;align-items:flex-start;padding:.55rem 0;border-bottom:1px solid var(--border);font-size:.87rem;color:var(--muted)"><span style="color:var(--gold);flex-shrink:0;margin-top:2px">✓</span>${d}</li>`).join('')}
+    </ul>
+    <div style="margin-top:1.6rem;background:rgba(201,168,76,.07);border-left:2px solid var(--gold);padding:.8rem 1.2rem;font-family:'Space Mono',monospace;font-size:.7rem;color:var(--gold);letter-spacing:.06em">${s.kpi}</div>
+  `;
+  openModal('modal-service');
+}
+
+/* ── TOAST ── */
+function nexusToast(msg, dur=3200){
+  const t=document.getElementById('nexus-toast');
+  t.textContent=msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), dur);
+}
+
+/* ── PALETTE SWITCHER ── */
+const PALETTES={
+  gold:    {main:'#C9A84C',light:'#F0D080',dark:'#8A6A1F',border:'rgba(201,168,76,0.18)',particle:'201,168,76'},
+  silver:  {main:'#8899aa',light:'#ccdde6',dark:'#445566',border:'rgba(136,153,170,0.18)',particle:'136,153,170'},
+  crimson: {main:'#C04040',light:'#E07070',dark:'#7A1A1A',border:'rgba(192,64,64,0.18)',particle:'192,64,64'},
+  emerald: {main:'#2A9A6A',light:'#5DD8A0',dark:'#1A5C3A',border:'rgba(42,154,106,0.18)',particle:'42,154,106'},
+  cobalt:  {main:'#3366CC',light:'#6699FF',dark:'#1A3A7A',border:'rgba(51,102,204,0.18)',particle:'51,102,204'},
+};
+function applyPalette(row){
+  const key=row.dataset.palette;
+  const p=PALETTES[key];
+  const r=document.documentElement.style;
+  r.setProperty('--gold',p.main);
+  r.setProperty('--gold-l',p.light);
+  r.setProperty('--gold-d',p.dark);
+  r.setProperty('--border',p.border);
+  document.querySelectorAll('.prow').forEach(el=>el.classList.remove('active'));
+  row.classList.add('active');
+  document.getElementById('palette-btn').style.background=p.main;
+  nexusToast(`Theme: ${row.querySelector('.plabel').textContent}`);
+}
+document.getElementById('palette-btn').addEventListener('click',()=>{
+  document.getElementById('palette-panel').classList.toggle('open');
+});
+document.addEventListener('click',e=>{
+  const panel=document.getElementById('palette-panel');
+  const btn=document.getElementById('palette-btn');
+  if(!panel.contains(e.target)&&e.target!==btn) panel.classList.remove('open');
+});
+
+/* ── NAV SCROLL ACTIVE LINKS ── */
+const navSections=['services','about','process','contact'];
+const navLinks=document.querySelectorAll('.nav-links a');
+window.addEventListener('scroll',()=>{
+  let cur='';
+  navSections.forEach(id=>{
+    const el=document.getElementById(id);
+    if(el&&window.scrollY>=el.offsetTop-120) cur=id;
+  });
+  navLinks.forEach(a=>{
+    const href=a.getAttribute('href').replace('#','');
+    a.classList.toggle('active-link', href===cur);
+  });
+},{passive:true});
+
+/* ── SECTION LINK "All Services →" scrolls to services ── */
+document.querySelector('.section-link').addEventListener('click',e=>{
+  e.preventDefault();
+  document.getElementById('services').scrollIntoView({behavior:'smooth'});
+});
+
+/* ── FOOTER LINKS smooth scroll ── */
+document.querySelectorAll('footer a[href^="#"], .fbot a[href^="#"]').forEach(a=>{
+  a.addEventListener('click',e=>{
+    const id=a.getAttribute('href').replace('#','');
+    const el=document.getElementById(id);
+    if(el){e.preventDefault();el.scrollIntoView({behavior:'smooth'});}
+  });
+});
+
+/* ── STEP HOVER RIPPLE ── */
+document.querySelectorAll('.step').forEach(step=>{
+  step.style.cursor='pointer';
+  step.addEventListener('click',()=>{
+    openModal('modal-brief');
+  });
+});
+</script>
+</body>
+</html>
